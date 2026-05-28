@@ -67,7 +67,74 @@ export function WalrusArticle({ locale }: { locale: Locale }) {
           대가로 훨씬 빠른 수리를 얻습니다.
         </Callout>
 
-        <h2>3. 등장 인물</h2>
+        <h2>3. 인코딩 파라미터, 실제 숫자</h2>
+        <p>
+          Red Stuff의 추상 설명만으로는 무겁기를 잘 모릅니다. 실제 메인넷에서 쓰는 숫자를
+          보면 trade-off가 또렷합니다.
+        </p>
+
+        <CodeBlock
+          lang="text"
+          filename="redstuff-params.txt"
+          code={`Walrus 메인넷 (2026·05 기준):
+─────────────────────────────────
+storage 노드 수 (committee)    n = 100        // 합의 가능
+Byzantine 허용                f = 33         // n = 3f + 1
+primary sliver 임계          f + 1 = 34
+secondary sliver 임계        2f + 1 = 67
+
+블롭 분할 (12 MB 예시):
+  source symbols   = 1024
+  primary code     = (1024, 341) Reed-Solomon  // 3× expansion
+  secondary code   = (1024, 683) Reed-Solomon  // 1.5× expansion
+  total storage    = 12 MB × ~5.0 expansion
+                   ≈ 60 MB across 100 nodes
+                   ≈ 600 kB per node`}
+        />
+
+        <p>
+          위 ‘5배 expansion’이 Red Stuff의 정체. primary 부호가 3배(노드의 ⅓이 죽어도
+          복원), secondary 부호가 1.5배(2f+1 합의 임계 통과). 둘이 곱해져 약 5× 오버헤드.
+          단일 Reed-Solomon이 3×로 끝낼 일을 굳이 5×로 늘린 이유는 다음 섹션에서.
+        </p>
+
+        <h2>4. 단일 노드 수리 (single-node repair)</h2>
+        <p>
+          노드 한 대가 죽거나 교체될 때, 그 노드의 sliver를 ‘처음부터 다시 만들기’ 위해
+          전체 blob을 다시 다운받는다면? 60 MB 블롭 한 개당 60 MB 전송. 100개 노드가
+          균등하게 교체된다고 가정하면 한 epoch에 60 MB × 100 = 6 GB의 수리 트래픽.
+          Walrus 규모에서 감당 불가.
+        </p>
+
+        <p>
+          Red Stuff가 2차원인 이유가 여기 있습니다. 죽은 노드의 sliver를 복원할 때 그 행과
+          열만 있으면 됩니다. 60 MB 중 약 1.2 MB(자기 행 + 자기 열)만 받으면 끝.
+        </p>
+
+        <CodeBlock
+          lang="text"
+          filename="repair.txt"
+          code={`노드 i가 죽음 → 새 노드 i′로 교체
+
+i가 가지고 있던 것:
+  primary_sliver[i]   = 행 i의 1차 부호 조각
+  secondary_sliver[i] = 열 i의 2차 부호 조각
+
+i′가 받아야 하는 것:
+  1. 행 i의 다른 (k-1)개 primary 조각 → 행 i를 복원
+  2. 열 i의 다른 (k-1)개 secondary 조각 → 열 i를 복원
+
+전송량: 2 × (k-1) × symbol_size  ≈  단일 블롭 크기의 1/n
+        // 100 노드 시 60 MB → 약 1.2 MB`}
+        />
+
+        <Callout variant="key" locale="ko">
+          이 ‘O(blob/n) 수리’가 Red Stuff의 진짜 가치. 5× 저장 오버헤드를 받아들이는
+          대신 노드 교체 비용이 1/n으로 떨어집니다. 노드 교체가 잦은 대규모 스토리지
+          네트워크에서는 이게 단일 Reed-Solomon의 3× 보다 훨씬 경제적.
+        </Callout>
+
+        <h2>5. 등장 인물</h2>
 
         <div className="not-prose grid grid-cols-1 md:grid-cols-3 gap-3 my-6">
           <Actor
@@ -84,7 +151,7 @@ export function WalrusArticle({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <h2>4. blob 쓰기</h2>
+        <h2>6. blob 쓰기</h2>
         <ol>
           <li>클라이언트가 Red Stuff로 blob을 sliver로 인코딩합니다. 블롭 ID는 모든 sliver에 대한 머클 해시입니다.</li>
           <li>각 sliver를 그 노드 공개키에 대응시켜 업로드합니다.</li>
@@ -115,7 +182,7 @@ const { blobId, certificate } = await walrus.encodeAndStore(blobBytes, {
 console.log("Stored", blobId);   // sliver의 base64 해시`}
         />
 
-        <h2>5. blob 읽기</h2>
+        <h2>7. blob 읽기</h2>
         <p>
           읽기는 합의가 필요 없습니다. 누구나 어느 노드에서든 sliver를 가져와서 복원할 수
           있습니다. 클라이언트는 primary sliver를 먼저 요청합니다(필요 개수가 적으니까).
@@ -124,7 +191,7 @@ console.log("Stored", blobId);   // sliver의 base64 해시`}
           합니다.
         </p>
 
-        <h2>6. 챌린지 프로토콜</h2>
+        <h2>8. 챌린지 프로토콜</h2>
         <p>
           Walrus는 상시 챌린지를 돌립니다. 매 에폭마다 (blob, 노드) 쌍의 임의 부분 집합을
           뽑고, 뽑힌 노드는 해당 sliver를 여전히 들고 있다는 새로 서명된 증명을 내놓아야
@@ -143,7 +210,7 @@ console.log("Stored", blobId);   // sliver의 base64 해시`}
           필요 없습니다.
         </Callout>
 
-        <h2>7. 가격</h2>
+        <h2>9. 가격</h2>
         <p>
           Walrus는 바이트당 에폭당으로 과금합니다. 에폭은 Sui의 24시간 에폭과 정렬돼
           있습니다. 결제는 SUI(또는 스왑 경로를 거친 승인 스테이블코인)로 표시되고, blob이
@@ -157,7 +224,7 @@ console.log("Stored", blobId);   // sliver의 base64 해시`}
           rate-limit 할 수는 있음). 읽기는 Sui를 거치지 않으니까요.
         </p>
 
-        <h2>8. Sui 통합</h2>
+        <h2>10. Sui 통합</h2>
         <p>
           Move에서 blob은 Walrus blob ID를 참조하는 온체인 객체입니다. dApp은 그것을 다른
           객체와 동일하게 다룹니다. 소유, 공유, 전송, 동적 필드 부착 모두 가능합니다.
@@ -258,7 +325,77 @@ public fun get_content_url(d: &Document): vector<u8> {
         heavier, but it trades that for much faster repairs.
       </Callout>
 
-      <h2>3. The actors</h2>
+      <h2>3. Encoding parameters, the real numbers</h2>
+      <p>
+        Red Stuff in the abstract hides its weight. Real mainnet numbers make
+        the trade-offs visible.
+      </p>
+
+      <CodeBlock
+        lang="text"
+        filename="redstuff-params.txt"
+        code={`Walrus mainnet (May 2026):
+─────────────────────────────────
+storage node count (committee)  n = 100
+Byzantine tolerance             f = 33     // n = 3f + 1
+primary sliver threshold        f + 1 = 34
+secondary sliver threshold      2f + 1 = 67
+
+12 MB blob split:
+  source symbols   = 1024
+  primary code     = (1024, 341) Reed-Solomon  // 3× expansion
+  secondary code   = (1024, 683) Reed-Solomon  // 1.5× expansion
+  total storage    = 12 MB × ~5.0 expansion
+                   ≈ 60 MB across 100 nodes
+                   ≈ 600 kB per node`}
+      />
+
+      <p>
+        That ~5× expansion is Red Stuff in numbers. Primary code at 3× tolerates
+        loss of a third of the network. Secondary code at 1.5× provides the
+        consensus path's 2f+1 threshold. Multiplied: ~5× overhead. Why pay that
+        when a single Reed-Solomon would settle at ~3×? Next section.
+      </p>
+
+      <h2>4. Single-node repair</h2>
+      <p>
+        What happens when one node fails and is replaced? If the new node had
+        to re-download the whole blob to rebuild its sliver, a 12 MB blob would
+        cost 60 MB of repair traffic. Across 100 nodes turning over once per
+        epoch: 6 GB per epoch per blob. Untenable at Walrus scale.
+      </p>
+
+      <p>
+        Red Stuff is two-dimensional precisely for this. Reconstructing a dead
+        node's sliver needs only its row and its column. Around 1.2 MB out of
+        the 60 MB total.
+      </p>
+
+      <CodeBlock
+        lang="text"
+        filename="repair.txt"
+        code={`Node i dies, replaced by i′
+
+What i held:
+  primary_sliver[i]   = row i's primary code piece
+  secondary_sliver[i] = column i's secondary code piece
+
+What i′ must fetch:
+  1. (k-1) other primary pieces from row i → recover row i
+  2. (k-1) other secondary pieces from column i → recover column i
+
+Transfer ≈ 2 × (k-1) × symbol_size  ≈  blob_size / n
+          // 100 nodes, 60 MB blob → about 1.2 MB`}
+      />
+
+      <Callout variant="key" locale="en">
+        That O(blob/n) repair is the real reason for Red Stuff. You pay ~5×
+        storage to make node replacement cost shrink by 1/n. At Walrus's
+        operational scale, that beats a 3× single-Reed-Solomon by a wide
+        margin.
+      </Callout>
+
+      <h2>5. The actors</h2>
 
       <div className="not-prose grid grid-cols-1 md:grid-cols-3 gap-3 my-6">
         <Actor name="Storage nodes"           desc="Independent operators that hold slivers. Stake SUI as bond, serve reads and writes, participate in committee certificates." />
@@ -266,7 +403,7 @@ public fun get_content_url(d: &Document): vector<u8> {
         <Actor name="The Sui system contract" desc="Tracks who is storing what for how long, settles payments, slashes nodes that fail challenges." />
       </div>
 
-      <h2>4. Writing a blob</h2>
+      <h2>6. Writing a blob</h2>
       <ol>
         <li>The client encodes the blob into slivers with Red Stuff. The resulting blob ID is a Merkle hash over all slivers.</li>
         <li>The client uploads each sliver to the corresponding node, indexed by the storage node's public key.</li>
@@ -291,7 +428,7 @@ const { blobId, certificate } = await walrus.encodeAndStore(blobBytes, {
 console.log("Stored", blobId);   // base64 hash of slivers`}
       />
 
-      <h2>5. Reading a blob</h2>
+      <h2>7. Reading a blob</h2>
       <p>
         Reads do not need consensus. Anyone can fetch slivers from any storage node and
         reconstruct. The client requests primary slivers first (fewer needed). If too few
@@ -300,7 +437,7 @@ console.log("Stored", blobId);   // base64 hash of slivers`}
         the on-chain blob ID.
       </p>
 
-      <h2>6. The challenge protocol</h2>
+      <h2>8. The challenge protocol</h2>
       <p>
         Walrus runs a continuous challenge. Every epoch, a random subset of (blob, node)
         pairs is sampled. The chosen nodes must produce a fresh signed proof that they
@@ -320,7 +457,7 @@ console.log("Stored", blobId);   // base64 hash of slivers`}
         source. No additional VRF or randomness gadget is needed.
       </Callout>
 
-      <h2>7. Pricing</h2>
+      <h2>9. Pricing</h2>
       <p>
         Walrus charges per byte per epoch, with epochs aligned to Sui's 24-hour epoch.
         Payments are denominated in SUI (or any approved stablecoin via a swap path) and
@@ -334,7 +471,7 @@ console.log("Stored", blobId);   // base64 hash of slivers`}
         rate-limit) because reads do not hit Sui.
       </p>
 
-      <h2>8. The Sui integration</h2>
+      <h2>10. The Sui integration</h2>
       <p>
         In Move, a blob is an on-chain object that references a Walrus blob ID. dApps
         treat it like any other object. Own it, share it, transfer it, attach it as a

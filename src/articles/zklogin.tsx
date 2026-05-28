@@ -189,7 +189,67 @@ const address = blake2b(0x05 || iss_bytes_len || iss || seed_bytes);  // 32 byte
           <Chip mono> address = blake2b(0x05 || iss || seed)</Chip>이 서명한 것으로 취급됩니다.
         </p>
 
-        <h2>4. 온체인 JWKS 회전</h2>
+        <h2>4. 회로 내부, 게이트의 무게</h2>
+        <p>
+          ‘JWT의 nonce가 임시 키에 묶여 있다’를 SNARK로 증명하려면, 회로 안에서 다음 일이
+          모두 일어나야 합니다.
+        </p>
+
+        <ol>
+          <li>JWT의 헤더/페이로드/서명 부분을 Base64URL로 디코드.</li>
+          <li>RSA-2048 또는 ES256으로 서명 검증 (OP의 공개키 사용).</li>
+          <li>JSON 페이로드 파싱: <code>iss</code>, <code>aud</code>, <code>sub</code>, <code>nonce</code>, <code>exp</code> 필드 위치 찾기.</li>
+          <li>nonce = blake2b(eph_pk ‖ max_epoch ‖ randomness) 검증.</li>
+          <li>address_seed = poseidon(iss ‖ aud ‖ sub ‖ salt) 검증.</li>
+        </ol>
+
+        <CodeBlock
+          lang="text"
+          filename="circuit-budget.txt"
+          code={`zkLogin 회로 (BN254 위 Groth16, 2025 버전)
+─────────────────────────────────────────────
+total constraints   ≈ 2_000_000
+  RSA-2048 verify   ≈ 1_200_000   (대부분의 비용)
+  JWT base64 decode ≈   180_000
+  JSON 위치 찾기    ≈   320_000
+  poseidon × 4      ≈    20_000
+  기타              ≈   280_000
+
+증명 생성 시간      ≈ 3-6 s (32-thread CPU)
+증명 크기           ≈ 256 bytes (Groth16)
+검증 시간(체인)     ≈ 3 ms`}
+        />
+
+        <Callout variant="info" locale="ko">
+          ‘RSA 검증’이 회로의 가장 큰 부분입니다. ECDSA(ES256) 기반 OP를 쓰면 회로가
+          더 가벼워지지만, Google 등 주요 OP는 여전히 RS256(RSA)을 기본으로 씁니다. 이게
+          zkLogin 회로가 무거운 가장 큰 이유.
+        </Callout>
+
+        <h2>5. 곡선 선택, 왜 BN254인가</h2>
+        <p>
+          Sui는 BN254 위에서 Groth16을 씁니다. BLS12-381이 보안적으로 더 강하지만 (≈ 128
+          bits 대 128 bits이긴 한데 BN254는 attack 발전에 더 취약), 두 가지 이유로 BN254
+          채택.
+        </p>
+
+        <ul>
+          <li>
+            <strong>증명 생성 속도.</strong> BN254가 BLS12-381보다 2-3배 빠른 증명 생성.
+            zkLogin은 사용자의 브라우저나 모바일에서 증명을 만들어야 하니 지연이 결정적.
+          </li>
+          <li>
+            <strong>Ethereum 호환성.</strong> 사전 컴파일된 BN254 페어링이 EVM에 있어
+            zkLogin proof를 Ethereum 측에서도 검증 가능. 크로스체인 신원 사용 사례.
+          </li>
+        </ul>
+
+        <p>
+          향후 더 강한 보안이 필요해지면 BLS12-381로의 마이그레이션이 논의되고 있지만,
+          현재(2026) 메인넷에서는 BN254가 표준.
+        </p>
+
+        <h2>6. 온체인 JWKS 회전</h2>
         <p>
           검증자가 회로 안에서 JWT 서명을 확인하려면 OP의 현재 공개키가 필요합니다. 구글
           및 다른 공급자들은 JWKS를 몇 주마다 회전시킵니다. Sui는 이걸 합의로 다룹니다.
@@ -202,7 +262,44 @@ const address = blake2b(0x05 || iss_bytes_len || iss || seed_bytes);  // 32 byte
           <li>옛 키는 폐기 기간 동안 유지해, 진행 중인 증명이 깨지지 않게 합니다.</li>
         </ul>
 
-        <h2>5. 위협 모델과 한계</h2>
+        <h2>7. 솔트 관리, 프로덕션 패턴</h2>
+        <p>
+          솔트가 zkLogin의 가장 운영적인 부분. 사용자의 OAuth 신원과 Sui 주소를 묶는
+          단 하나의 비밀이라, 어떻게 보관하느냐가 곧 ‘복구 모델’을 정합니다. 실제로 쓰이는
+          3가지 패턴.
+        </p>
+
+        <div className="not-prose grid grid-cols-1 md:grid-cols-3 gap-3 my-6">
+          <div className="rounded-xl border border-accent-border bg-accent-bg p-4">
+            <div className="text-[11px] font-mono uppercase text-accent2 mb-2">
+              dApp이 보관
+            </div>
+            <p className="text-sm text-inkSoft leading-relaxed">
+              dApp 백엔드가 <code>poseidon(user_id, app_secret)</code>로 솔트를 결정론적으로
+              유도. 사용자가 자기 솔트를 모름. dApp이 사라지면 주소도 함께 사라짐.
+            </p>
+          </div>
+          <div className="rounded-xl border border-good-border bg-good-bg p-4">
+            <div className="text-[11px] font-mono uppercase text-good mb-2">
+              Salt service
+            </div>
+            <p className="text-sm text-inkSoft leading-relaxed">
+              Mysten 또는 제3자가 솔트를 보관. JWT를 보여주면 솔트를 돌려줌. dApp 독립적
+              주소가 가능. 서비스 가용성이 단일 실패점.
+            </p>
+          </div>
+          <div className="rounded-xl border border-warm-border bg-warm-bg p-4">
+            <div className="text-[11px] font-mono uppercase text-warm mb-2">
+              임계 분산
+            </div>
+            <p className="text-sm text-inkSoft leading-relaxed">
+              솔트를 N조각으로 Shamir 비밀 분산, M개 모이면 복원. 여러 운영자가 함께 보관.
+              가장 견고하지만 가장 복잡한 통합.
+            </p>
+          </div>
+        </div>
+
+        <h2>8. 위협 모델과 한계</h2>
 
         <div className="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-6">
           <ThreatCard ok title="OP 키 유출">
@@ -224,7 +321,7 @@ const address = blake2b(0x05 || iss_bytes_len || iss || seed_bytes);  // 32 byte
           </ThreatCard>
         </div>
 
-        <h2>6. 비용</h2>
+        <h2>9. 비용</h2>
         <p>
           zkLogin 서명은 평범한 Ed25519 서명보다 약 5배 더 무겁고(증명과 JWT 메타데이터
           포함해서 약 5 kB), 검증자 한 명당 트랜잭션 검증에 약 3 ms가 더 듭니다. 실무에서는
@@ -420,7 +517,69 @@ const address = blake2b(0x05 || iss_bytes_len || iss || seed_bytes);  // 32 byte
         <Chip mono>address = blake2b(0x05 || iss || seed)</Chip>.
       </p>
 
-      <h2>4. On-chain JWKS rotation</h2>
+      <h2>4. Inside the circuit, gate budget</h2>
+      <p>
+        Proving "the JWT's nonce binds to this ephemeral key" inside a SNARK
+        requires all of the following inside the circuit.
+      </p>
+
+      <ol>
+        <li>Base64URL-decode the JWT's header, payload, signature.</li>
+        <li>Verify RSA-2048 or ES256 against the OP's public key.</li>
+        <li>Parse the JSON payload: locate <code>iss</code>, <code>aud</code>, <code>sub</code>, <code>nonce</code>, <code>exp</code>.</li>
+        <li>Check nonce = blake2b(eph_pk ‖ max_epoch ‖ randomness).</li>
+        <li>Check address_seed = poseidon(iss ‖ aud ‖ sub ‖ salt).</li>
+      </ol>
+
+      <CodeBlock
+        lang="text"
+        filename="circuit-budget.txt"
+        code={`zkLogin circuit (Groth16 over BN254, 2025 edition)
+──────────────────────────────────────────────────
+total constraints   ≈ 2_000_000
+  RSA-2048 verify   ≈ 1_200_000   (the dominant cost)
+  JWT base64 decode ≈   180_000
+  JSON locate       ≈   320_000
+  poseidon × 4      ≈    20_000
+  misc              ≈   280_000
+
+proof generation    ≈ 3-6 s (32-thread CPU)
+proof size          ≈ 256 bytes (Groth16)
+on-chain verify     ≈ 3 ms`}
+      />
+
+      <Callout variant="info" locale="en">
+        RSA verification is the bulk of the circuit. An ES256 (ECDSA) OP would
+        be lighter, but Google and the other major OPs still default to RS256
+        (RSA). That is the single biggest reason the zkLogin circuit is heavy.
+      </Callout>
+
+      <h2>5. Curve choice, why BN254</h2>
+      <p>
+        Sui uses Groth16 over BN254. BLS12-381 is cryptographically stronger
+        (about 128 vs ~110 bits in the face of recent attacks), but Sui chose
+        BN254 for two reasons.
+      </p>
+
+      <ul>
+        <li>
+          <strong>Proof generation speed.</strong> BN254 is 2-3× faster than
+          BLS12-381 to prove. zkLogin runs the prover in the user's browser or
+          phone, so latency is the constraint that matters most.
+        </li>
+        <li>
+          <strong>Ethereum compatibility.</strong> EVM precompiles for BN254
+          pairings exist, so a zkLogin proof can also be verified on Ethereum.
+          Useful for cross-chain identity stories.
+        </li>
+      </ul>
+
+      <p>
+        A migration to BLS12-381 is on the long-term roadmap if the security
+        gap grows. Today (2026) the mainnet standard is BN254.
+      </p>
+
+      <h2>6. On-chain JWKS rotation</h2>
       <p>
         For validators to verify the JWT signature inside the proof, they need the OP's
         current public keys. Google and the other providers rotate their JWKS every few
@@ -434,7 +593,45 @@ const address = blake2b(0x05 || iss_bytes_len || iss || seed_bytes);  // 32 byte
         <li>Old keys are kept around for a deprecation window so in-flight proofs do not break.</li>
       </ul>
 
-      <h2>5. Threat model and limits</h2>
+      <h2>7. Salt management in production</h2>
+      <p>
+        Salt is the most operational piece of zkLogin. It is the single secret
+        binding an OAuth identity to a Sui address, so where it lives defines
+        the recovery model. Three patterns in practice.
+      </p>
+
+      <div className="not-prose grid grid-cols-1 md:grid-cols-3 gap-3 my-6">
+        <div className="rounded-xl border border-accent-border bg-accent-bg p-4">
+          <div className="text-[11px] font-mono uppercase text-accent2 mb-2">
+            dApp-owned
+          </div>
+          <p className="text-sm text-inkSoft leading-relaxed">
+            The dApp backend derives salt deterministically as
+            <code> poseidon(user_id, app_secret)</code>. User never sees it.
+            If the dApp dies, the address goes with it.
+          </p>
+        </div>
+        <div className="rounded-xl border border-good-border bg-good-bg p-4">
+          <div className="text-[11px] font-mono uppercase text-good mb-2">
+            Salt service
+          </div>
+          <p className="text-sm text-inkSoft leading-relaxed">
+            Mysten or a third party stores salts. Present a JWT, get the salt.
+            dApp-independent addresses. Single point of failure for liveness.
+          </p>
+        </div>
+        <div className="rounded-xl border border-warm-border bg-warm-bg p-4">
+          <div className="text-[11px] font-mono uppercase text-warm mb-2">
+            Threshold-split
+          </div>
+          <p className="text-sm text-inkSoft leading-relaxed">
+            Shamir-split the salt across N operators, recover with M. Most
+            resilient, hardest to integrate.
+          </p>
+        </div>
+      </div>
+
+      <h2>8. Threat model and limits</h2>
 
       <div className="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-6">
         <ThreatCard ok title="OP key compromise">
@@ -457,7 +654,7 @@ const address = blake2b(0x05 || iss_bytes_len || iss || seed_bytes);  // 32 byte
         </ThreatCard>
       </div>
 
-      <h2>6. The cost</h2>
+      <h2>9. The cost</h2>
       <p>
         zkLogin signatures are around 5x heavier than vanilla Ed25519 signatures (proof
         plus JWT metadata is about 5 kB), and verification adds about 3 ms per transaction

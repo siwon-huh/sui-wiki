@@ -119,7 +119,103 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
           물고 옵니다. 누가 타임아웃을 조율하지 않아도요.
         </p>
 
-        <h2>7. Mysticeti-C와 Mysticeti-FPC</h2>
+        <h2>7. 안전성, 비공식 증명</h2>
+        <p>
+          ‘두 개의 충돌하는 라운드-R 리더 블록이 동시에 커밋될 수 없다’는 것이 Mysticeti의
+          핵심 안전성 주장입니다. 비공식 논증.
+        </p>
+
+        <ol>
+          <li>
+            가정: 라운드 R의 리더 블록 B와 B′이 둘 다 커밋됐다고 하자(B ≠ B′).
+          </li>
+          <li>
+            정의에 따라 R+1에 2f+1 stake 가중치의 ‘B 지지 블록’과 2f+1 stake의 ‘B′ 지지
+            블록’이 존재.
+          </li>
+          <li>
+            합계는 4f+2 stake. 전체 stake가 3f+1이므로 적어도 f+1 검증자가 B와 B′ 둘 다
+            지지하는 블록을 같은 라운드에 만든 셈.
+          </li>
+          <li>
+            그러나 정직한 검증자는 한 라운드에 블록을 하나만 만들고, 한 블록의 부모는
+            결정론적이라 B와 B′을 동시에 부모로 가질 수 없음. 따라서 그 f+1 검증자는
+            모두 비잔틴.
+          </li>
+          <li>
+            그러나 비잔틴 stake는 f 이하라는 모델 가정에 위배. 모순. 따라서 B와 B′이
+            동시에 커밋되는 일은 불가능.
+          </li>
+        </ol>
+
+        <Callout variant="info" locale="ko">
+          이 논증은 ‘직접 커밋’ 경우에 대한 것. 간접 커밋이 직접 커밋과 양립한다는 보조
+          정리(lemma)가 별도로 있고, 합쳐서 전체 안전성이 따라옵니다. 공식 증명은
+          Mysticeti 논문 §4.
+        </Callout>
+
+        <h2>8. ReputationScores, 가중치 갱신식</h2>
+        <p>
+          Sui가 vanilla Mysticeti 위에 얹은 메커니즘. 각 검증자 i가 라운드 R에서 ‘기대된
+          행동’을 했는지 평가하고, 그 점수로 다음 epoch의 리더 회전 가중치를 조정합니다.
+        </p>
+
+        <CodeBlock
+          lang="text"
+          filename="rep-update.txt"
+          code={`매 라운드 R에 대해, 검증자 i의 ‘성과’:
+  certified(i, R) = 1 if i의 R-라운드 블록이 R+2에서 2f+1 지지를 받았다면
+                    0 otherwise
+
+윈도우 W (보통 100라운드) 평균:
+  rate(i) = sum_{r in last W} certified(i, r) / W
+
+다음 epoch의 리더 슬롯 가중치:
+  weight(i) ∝ stake(i) × rate(i)^α            // α는 프로토콜 상수, ~2
+
+규칙:
+  • rate ≥ 0.9   → 정상, 가중치 유지
+  • 0.5 ≤ rate < 0.9 → 점진적 감점
+  • rate < 0.5  → 리더 슬롯에서 사실상 배제`}
+        />
+
+        <p>
+          α의 지수가 2이기 때문에 ‘성과율이 0.7로 떨어진’ 검증자는 가중치가 약 0.49배로
+          줄어듭니다. 무거운 패널티이지만 슬래시가 아니라 ‘기회 손실’이라 안전합니다.
+          정직한 검증자가 일시적 네트워크 문제로 거의 영구히 망가지는 일이 없도록 합니다.
+        </p>
+
+        <h2>9. 커밋 인증서의 바이트 모양</h2>
+        <p>
+          ‘이 리더 블록이 커밋됐다’는 사실은 한 인증서로 묶입니다. 사실상 다음 라운드의
+          블록 모음 위의 BLS aggregate signature.
+        </p>
+
+        <CodeBlock
+          lang="rust"
+          filename="commit-cert.rs"
+          code={`struct CommitCertificate {
+    leader_round: Round,
+    leader_block_digest: Hash,
+    voting_round: Round,                   // 보통 leader_round + 1
+    aggregated_signature: BlsAggregateSig, // 2f+1 stake 가중
+    bitmask: BitVec,                       // 누가 서명했는지
+}
+
+// 검증
+verify(cert) =
+    voting_round - leader_round == 1 &&
+    sum(stake[i] for i in cert.bitmask.set_bits) >= 2*f + 1 &&
+    BlsAggregateSig::verify(cert.aggregated_signature,
+                            block_digests_at(voting_round, cert.bitmask))`}
+        />
+
+        <p>
+          이 인증서가 light client가 ‘리더 블록이 정말 커밋됐다’를 풀노드 신뢰 없이 검증할
+          수 있는 근거. Sui Bridge나 다른 light-client 기반 통합이 이 객체를 사용합니다.
+        </p>
+
+        <h2>10. Mysticeti-C와 Mysticeti-FPC</h2>
         <p>두 변종이 존재합니다.</p>
 
         <div className="not-prose my-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -140,7 +236,7 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <h2>8. 숫자</h2>
+        <h2>11. 숫자</h2>
         <p>2026년 5월 Sui 메인넷(검증자 약 100명, 지리적으로 분산)에서:</p>
 
         <ul>
@@ -150,7 +246,7 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
           <li><strong>체크포인트 주기</strong>: 2초마다 새 체크포인트, 5 ~ 8개의 리더 커밋을 묶음.</li>
         </ul>
 
-        <h2>9. 실패 모드</h2>
+        <h2>12. 실패 모드</h2>
         <ul>
           <li>
             <strong>느린 리더.</strong> 다음 리더가 받아 갑니다. 느린 리더는 후속 리더가
@@ -174,7 +270,7 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
           함께 요구합니다(메시지는 알 수 없는 어떤 한계 안에 결국 도착한다).
         </Callout>
 
-        <h2>10. Sui 고유 확장</h2>
+        <h2>13. Sui 고유 확장</h2>
         <ul>
           <li>
             <strong>평판 기반 리더 선택.</strong> 커밋을 자주 놓치는 검증자는 리더 회전
@@ -324,7 +420,105 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
         timeouts.
       </p>
 
-      <h2>7. Mysticeti-C and Mysticeti-FPC</h2>
+      <h2>7. Safety, an informal proof</h2>
+      <p>
+        Mysticeti's central safety claim: two conflicting leader blocks at the
+        same round can never both commit. The argument.
+      </p>
+
+      <ol>
+        <li>
+          Assume leader blocks B and B′ at round R both commit (B ≠ B′).
+        </li>
+        <li>
+          By definition, R+1 contains 2f+1 stake supporting B and 2f+1 stake
+          supporting B′.
+        </li>
+        <li>
+          That sums to 4f+2 stake against a total of 3f+1. So at least f+1
+          validators produced blocks in R+1 that support both B and B′.
+        </li>
+        <li>
+          But an honest validator makes one block per round, and a block's
+          parents are deterministic. Supporting both B and B′ at the same
+          round means cheating. So those f+1 validators are all Byzantine.
+        </li>
+        <li>
+          By assumption Byzantine stake is at most f. Contradiction. Both
+          commits cannot happen.
+        </li>
+      </ol>
+
+      <Callout variant="info" locale="en">
+        That argument is the direct-commit case. A separate lemma covers the
+        indirect-commit case and shows it never collides with a direct commit.
+        Together they imply full safety. Formal proof: Mysticeti paper §4.
+      </Callout>
+
+      <h2>8. ReputationScores, the weighting formula</h2>
+      <p>
+        Sui's overlay on vanilla Mysticeti. Each validator i is graded on
+        whether its round-R block got the expected support, and that score
+        adjusts the next epoch's leader-rotation weight.
+      </p>
+
+      <CodeBlock
+        lang="text"
+        filename="rep-update.txt"
+        code={`For each round R, validator i's performance:
+  certified(i, R) = 1 if i's R-round block got 2f+1 support at R+2
+                    0 otherwise
+
+Average over a window W (usually 100 rounds):
+  rate(i) = sum_{r in last W} certified(i, r) / W
+
+Next epoch's leader-slot weight:
+  weight(i) ∝ stake(i) × rate(i)^α            // α ≈ 2
+
+Rules:
+  • rate ≥ 0.9   → healthy, full weight
+  • 0.5 ≤ rate < 0.9 → graded penalty
+  • rate < 0.5  → effectively removed from the leader pool`}
+      />
+
+      <p>
+        With α=2, a validator at rate 0.7 has its weight cut to about 0.49×.
+        Heavy penalty, but not slashing. Lost opportunity, not lost stake.
+        Honest validators with a temporary network issue can recover.
+      </p>
+
+      <h2>9. Commit certificate, byte shape</h2>
+      <p>
+        "This leader block committed" is bundled into one certificate. It is a
+        BLS aggregate signature over the round of supporting blocks.
+      </p>
+
+      <CodeBlock
+        lang="rust"
+        filename="commit-cert.rs"
+        code={`struct CommitCertificate {
+    leader_round: Round,
+    leader_block_digest: Hash,
+    voting_round: Round,                   // typically leader_round + 1
+    aggregated_signature: BlsAggregateSig, // 2f+1 stake-weighted
+    bitmask: BitVec,                       // which validators signed
+}
+
+// Verify
+verify(cert) =
+    voting_round - leader_round == 1 &&
+    sum(stake[i] for i in cert.bitmask.set_bits) >= 2*f + 1 &&
+    BlsAggregateSig::verify(cert.aggregated_signature,
+                            block_digests_at(voting_round, cert.bitmask))`}
+      />
+
+      <p>
+        This is what a light client checks to know a leader block really
+        committed without trusting a full node. Sui Bridge and other
+        light-client-based integrations consume this exact object.
+      </p>
+
+      <h2>10. Mysticeti-C and Mysticeti-FPC</h2>
       <p>Two variants of the protocol exist.</p>
 
       <div className="not-prose my-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -346,7 +540,7 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <h2>8. Numbers</h2>
+      <h2>11. Numbers</h2>
       <p>
         On Sui mainnet in May 2026, with about 100 validators distributed geographically:
       </p>
@@ -358,7 +552,7 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
         <li><strong>Checkpoint cadence</strong>: a new checkpoint every 2 s, aggregating 5 to 8 leader commits.</li>
       </ul>
 
-      <h2>9. Failure modes</h2>
+      <h2>12. Failure modes</h2>
 
       <ul>
         <li>
@@ -385,7 +579,7 @@ export function MysticetiArticle({ locale }: { locale: Locale }) {
         within some unknown bound.
       </Callout>
 
-      <h2>10. Sui-specific extensions</h2>
+      <h2>13. Sui-specific extensions</h2>
 
       <ul>
         <li>
