@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
 import { OwnershipSpectrum } from "@/components/diagram/object-graph";
+import { ObjectLifecycle } from "@/components/diagram/object-lifecycle";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/move-deep-dive-1";
@@ -188,6 +189,8 @@ public fun collect_reward<T: key + store>(
           이 ‘객체에 보내기’ 패턴이 accumulator, escrow vault, orderbook 정산 같은 구조의
           뼈대입니다.
         </p>
+
+        <ObjectLifecycle locale="ko" />
 
         <h2>6. 삭제와 스토리지 환급</h2>
         <p>
@@ -421,6 +424,8 @@ public fun collect_reward<T: key + store>(
         This is the foundation of the "send to object" pattern that powers accumulators,
         escrow vaults, and orderbook payouts.
       </p>
+
+      <ObjectLifecycle locale="en" />
 
       <h2>6. Deletion and the storage rebate</h2>
       <p>

@@ -2,6 +2,7 @@ import { PageShell } from "@/components/page-shell";
 import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
+import { OrderBook } from "@/components/diagram/order-book";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/deepbook";
@@ -24,6 +25,8 @@ export function DeepBookArticle({ locale }: { locale: Locale }) {
           </>
         }
       >
+        <OrderBook locale="ko" />
+
         <h2>1. AMM과 호가창의 본질적인 차이</h2>
         <p>
           AMM은 ‘유동성 풀에 두 자산을 넣어 두면 가격이 비율로 정해진다’입니다. 한 트랜잭션이
@@ -263,6 +266,8 @@ tx.transferObjects([merged], tx.pure.address(USER));`}
         </>
       }
     >
+      <OrderBook locale="en" />
+
       <h2>1. AMM versus order book, the essential difference</h2>
       <p>
         An AMM is "drop two assets in a pool and the price comes out of the ratio". One

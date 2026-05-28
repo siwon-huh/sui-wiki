@@ -2,6 +2,7 @@ import { PageShell } from "@/components/page-shell";
 import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
+import { CctpFlow } from "@/components/diagram/cctp-flow";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/native-usdc";
@@ -58,6 +59,9 @@ export function NativeUsdcArticle({ locale }: { locale: Locale }) {
         />
 
         <h2>2. CCTP: 발행과 소각으로 다리를 놓는다</h2>
+
+        <CctpFlow locale="ko" />
+
         <p>
           Circle의 Cross-Chain Transfer Protocol(CCTP)는 USDC를 옮기는 표준 방법입니다.
           이름과 달리 ‘브리지’가 아닙니다. 작동 원리는 더 단순합니다.
@@ -277,6 +281,9 @@ public fun deposit(pool: &mut Pool, payment: Coin<USDC>): Receipt {
       />
 
       <h2>2. CCTP, bridging by mint and burn</h2>
+
+      <CctpFlow locale="en" />
+
       <p>
         Circle's Cross-Chain Transfer Protocol (CCTP) is the standard way to move USDC
         between chains. Despite the name, it is not a bridge. The mechanics are simpler.

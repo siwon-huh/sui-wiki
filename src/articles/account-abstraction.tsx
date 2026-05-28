@@ -2,6 +2,7 @@ import { PageShell } from "@/components/page-shell";
 import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
+import { MultisigComposer } from "@/components/diagram/multisig-composer";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/account-abstraction";
@@ -54,6 +55,8 @@ export function AccountAbstractionArticle({ locale }: { locale: Locale }) {
           <Feature title="zkLogin" desc="OAuth → Groth16 → Sui 주소. 시드 문구 없는 자기 보관 계정." />
           <Feature title="passkey 서명" desc="기기에 박힌 WebAuthn P-256 키로 Sui 트랜잭션에 직접 서명. flag 0x06." />
         </div>
+
+        <MultisigComposer locale="ko" />
 
         <h2>3. ‘account contract’가 아니라 ‘signing scheme’</h2>
         <p>
@@ -298,6 +301,8 @@ await client.executeTransactionBlock({
         <Feature title="zkLogin"                  desc="OAuth to Groth16 to Sui address. Self-custodial accounts with no seed phrase." />
         <Feature title="Passkey signatures"       desc="Sign Sui transactions directly with a device-bound WebAuthn P-256 key. Flag 0x06." />
       </div>
+
+      <MultisigComposer locale="en" />
 
       <h2>3. Not "account contract", but "signing scheme"</h2>
       <p>

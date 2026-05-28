@@ -2,6 +2,7 @@ import { PageShell } from "@/components/page-shell";
 import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
+import { AbilityMatrix } from "@/components/diagram/ability-matrix";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/move-basics";
@@ -77,6 +78,8 @@ export function MoveBasicsArticle({ locale }: { locale: Locale }) {
           Move의 모든 타입은 <em>능력</em>의 집합을 가집니다. 컴파일러는 타입이 어떤
           능력을 가졌느냐를 보고 그 타입으로 무엇을 할 수 있는지 결정합니다.
         </p>
+
+        <AbilityMatrix locale="ko" />
 
         <div className="not-prose my-6 grid grid-cols-2 gap-3">
           <Ability name="copy" desc="값을 암묵적으로 복제할 수 있다. 숫자, bool, 주소는 copy. 리소스는 절대 아니다." />
@@ -314,6 +317,8 @@ module my_package::cup_tests {
         Every Move type has a set of <em>abilities</em>. The compiler decides what you can
         do with the type based on which ones it has.
       </p>
+
+      <AbilityMatrix locale="en" />
 
       <div className="not-prose my-6 grid grid-cols-2 gap-3">
         <Ability name="copy" desc="The value can be duplicated implicitly. Numbers, bools, addresses are copy. Resources never are." />

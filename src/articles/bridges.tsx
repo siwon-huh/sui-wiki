@@ -2,6 +2,7 @@ import { PageShell } from "@/components/page-shell";
 import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
+import { BridgeTrust } from "@/components/diagram/bridge-trust";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/bridges";
@@ -53,6 +54,8 @@ export function BridgesArticle({ locale }: { locale: Locale }) {
           A의 어떤 일을 B가 ‘봤다’고 받아들일 때, 누가 보증하느냐가 안전성의 한계를
           정합니다.
         </p>
+
+        <BridgeTrust locale="ko" />
 
         <div className="not-prose my-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Card
@@ -275,6 +278,8 @@ export function BridgesArticle({ locale }: { locale: Locale }) {
       <p>
         Whoever attests "A's event happened" defines the safety ceiling.
       </p>
+
+      <BridgeTrust locale="en" />
 
       <div className="not-prose my-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Card
