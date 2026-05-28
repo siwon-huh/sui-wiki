@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
 import { PtbBuilder } from "@/components/diagram/ptb-builder";
+import { PtbResultFlow } from "@/components/diagram/ptb-result-flow";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/move-deep-dive-2";
@@ -83,6 +84,8 @@ tx.moveCall({
           능력이 없습니다. 이걸 소비하는 함수를 부르지 않으면 PTB가 타입 검사에서 실패합니다.
           이게 핫포테이토 패턴입니다.
         </p>
+
+        <PtbResultFlow locale="ko" />
 
         <h2>3. 핫포테이토 패턴</h2>
         <p>
@@ -310,6 +313,8 @@ tx.moveCall({
         <code> drop</code> ability. The PTB will not type-check if you forget to consume
         it. That is the hot potato pattern.
       </p>
+
+      <PtbResultFlow locale="en" />
 
       <h2>3. The hot potato pattern</h2>
       <p>

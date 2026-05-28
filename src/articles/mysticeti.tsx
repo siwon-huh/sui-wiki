@@ -3,6 +3,7 @@ import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { MysticetiDag } from "@/components/diagram/mysticeti-dag";
+import { BftFailureSim } from "@/components/diagram/bft-failure-sim";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/mysticeti";
@@ -247,6 +248,8 @@ verify(cert) =
         </ul>
 
         <h2>12. 실패 모드</h2>
+
+        <BftFailureSim locale="ko" />
         <ul>
           <li>
             <strong>느린 리더.</strong> 다음 리더가 받아 갑니다. 느린 리더는 후속 리더가
@@ -553,6 +556,8 @@ verify(cert) =
       </ul>
 
       <h2>12. Failure modes</h2>
+
+      <BftFailureSim locale="en" />
 
       <ul>
         <li>

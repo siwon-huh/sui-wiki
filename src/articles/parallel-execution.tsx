@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
 import { SchedulerSim } from "@/components/diagram/scheduler-sim";
+import { ObjectGraphSim } from "@/components/diagram/object-graph-sim";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/parallel-execution";
@@ -216,6 +217,15 @@ let tick: &mut Tick = dof::borrow_mut(&mut pool.id, price);
           Sui의 모델은 ‘충돌을 사전에 알 수 있게 강제’하는 쪽입니다. 런타임에서 추측하지
           않고, 입력을 보면 그 자리에서 병렬화 가능 여부가 결정됩니다.
         </p>
+
+        <h2>9. 직접 만들어 보기</h2>
+        <p>
+          위 시나리오들은 미리 짜인 케이스. 자유롭게 트랜잭션을 추가하고 어떻게 스케줄링
+          되는지 확인해 볼 수 있습니다. 같은 sender가 같은 owned 객체를 두 번 건드릴 때,
+          서로 다른 sender가 같은 shared 객체에 몰릴 때, 동적 필드 두 개가 분산될 때.
+        </p>
+
+        <ObjectGraphSim locale="ko" />
 
         <Callout variant="good" locale="ko" title="요약">
           Sui는 트랜잭션이 자기가 건드릴 객체를 입력으로 선언하게 강제합니다. 그래서
@@ -441,6 +451,16 @@ let tick: &mut Tick = dof::borrow_mut(&mut pool.id, price);
         Sui's model forces conflicts to be visible up front. No runtime
         guessing. The inputs tell you what is parallel.
       </p>
+
+      <h2>9. Build your own</h2>
+      <p>
+        The scenarios above are preset. This freeform sandbox lets you add
+        transactions and watch how the scheduler colors them — same sender
+        touching the same owned object twice, two senders piling onto a shared
+        object, dynamic fields splitting the load.
+      </p>
+
+      <ObjectGraphSim locale="en" />
 
       <Callout variant="good" locale="en" title="Recap">
         Sui forces every transaction to declare its objects. Owned-only txs

@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { Chip } from "@/components/chip";
 import { SuiYield } from "@/components/diagram/sui-yield";
+import { QuoteBoard } from "@/components/diagram/quote-board";
 import type { Locale } from "@/i18n/locale";
 
 const slug = "/economics";
@@ -103,6 +104,8 @@ export function EconomicsArticle({ locale }: { locale: Locale }) {
         </p>
 
         <h2>5. 기준 가스 가격 (RGP)의 게임이론</h2>
+
+        <QuoteBoard locale="ko" />
         <p>
           매 에폭 시작 시, 모든 검증자가 자기 견적(quote)을 제출합니다. ‘이 가격 이상이면
           실행하겠다’는 최저 단가. 프로토콜은 stake-가중 정렬 후 2f+1 percentile을 RGP로
@@ -303,6 +306,8 @@ staker share              = pool × (your stake / total stake) × (1 − commiss
       </p>
 
       <h2>5. RGP, the game-theoretic angle</h2>
+
+      <QuoteBoard locale="en" />
       <p>
         At each epoch boundary every validator submits a quote: the minimum
         price at which they will execute. The protocol stake-sorts the quotes
