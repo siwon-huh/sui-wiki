@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { topics, categoryLabel, categoryColor } from "@/lib/topics";
-import { cn } from "@/lib/utils";
+import { topics, categoryLabel, categoryAccent } from "@/lib/topics";
 import { ReactNode } from "react";
 import { dict } from "@/i18n/dict";
 import { prefix, type Locale } from "@/i18n/locale";
@@ -40,14 +39,11 @@ export function PageShell({
           <span>←</span> {d.shell.backToArticles}
         </Link>
         {t && (
-          <div
-            className={cn(
-              "inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider px-2 py-1 rounded-md border mb-4",
-              categoryColor[t.category],
-            )}
-          >
-            <span>{categoryLabel[t.category][locale]}</span>
-            <span className="opacity-50">/</span>
+          <div className="text-[11px] font-mono uppercase tracking-wider text-muted mb-4">
+            <span style={{ color: categoryAccent[t.category] }}>
+              {categoryLabel[t.category][locale]}
+            </span>
+            <span className="mx-2 opacity-50">/</span>
             <span>{d.shell.readingTime(reading)}</span>
           </div>
         )}

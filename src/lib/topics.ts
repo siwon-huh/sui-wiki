@@ -22,7 +22,12 @@ export type Topic = {
     | "deepbook"
     | "stable"
     | "bridge"
-    | "aa";
+    | "aa"
+    | "bcs"
+    | "verifier"
+    | "econ"
+    | "scheduler"
+    | "mev";
 };
 
 export const topics: Topic[] = [
@@ -193,6 +198,76 @@ export const topics: Topic[] = [
     category: "frontier",
     reading: { en: "12 min", ko: "12분" },
     thumb: "aa",
+  },
+  {
+    slug: "/bcs",
+    title: {
+      en: "BCS, Sui's Wire Format",
+      ko: "BCS, Sui의 직렬화 언어",
+    },
+    blurb: {
+      en: "Byte-level layout of every Sui transaction. Decode a real PTB by hand.",
+      ko: "모든 Sui 트랜잭션의 바이트 레이아웃. 실제 PTB를 손으로 디코딩해 봅니다.",
+    },
+    category: "protocol",
+    reading: { en: "15 min", ko: "15분" },
+    thumb: "bcs",
+  },
+  {
+    slug: "/move-verifier",
+    title: {
+      en: "The Move Bytecode Verifier",
+      ko: "Move 바이트코드 검증기",
+    },
+    blurb: {
+      en: "What Move refuses to compile, and why. The borrow checker and ability rules at link time.",
+      ko: "Move가 컴파일을 거절하는 이유들. 차용 검사기와 능력 규칙이 링크 단계에서 하는 일.",
+    },
+    category: "move",
+    reading: { en: "13 min", ko: "13분" },
+    thumb: "verifier",
+  },
+  {
+    slug: "/economics",
+    title: {
+      en: "The Sui Economic Model",
+      ko: "Sui의 경제 모델",
+    },
+    blurb: {
+      en: "Inflation, validator rewards, the storage fund's yield, and how SUI's supply curve actually behaves.",
+      ko: "인플레이션, 검증자 보상, 스토리지 펀드의 수익, 그리고 SUI 공급 곡선의 실제 모양.",
+    },
+    category: "protocol",
+    reading: { en: "14 min", ko: "14분" },
+    thumb: "econ",
+  },
+  {
+    slug: "/parallel-execution",
+    title: {
+      en: "The Parallel Execution Scheduler",
+      ko: "병렬 실행 스케줄러",
+    },
+    blurb: {
+      en: "How Sui's runtime schedules thousands of transactions on many cores without locking the world.",
+      ko: "Sui 런타임이 세상을 한꺼번에 잠그지 않고 수천 건의 트랜잭션을 코어에 흩는 방법.",
+    },
+    category: "protocol",
+    reading: { en: "13 min", ko: "13분" },
+    thumb: "scheduler",
+  },
+  {
+    slug: "/mev",
+    title: {
+      en: "MEV on Sui",
+      ko: "Sui에서의 MEV",
+    },
+    blurb: {
+      en: "Fast-path immunity, shared-object front-running, DeepBook timing games, and what's structurally impossible.",
+      ko: "빠른 경로의 면역성, 공유 객체 front-running, DeepBook 타이밍 게임, 그리고 구조적으로 불가능한 것.",
+    },
+    category: "frontier",
+    reading: { en: "13 min", ko: "13분" },
+    thumb: "mev",
   },
 ];
 

@@ -33,7 +33,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Toggle theme"
       title="Toggle theme"
     >
-      {mounted && dark ? <Sun /> : <Moon />}
+      {mounted && dark ? <Moon /> : <Sun />}
     </button>
   );
 }

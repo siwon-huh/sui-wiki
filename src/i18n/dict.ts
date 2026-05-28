@@ -76,7 +76,7 @@ const en: Dict = {
     start: "Start with Life of a Transaction",
     allTopics: "All topics",
     chapters: "All chapters",
-    chapterCount: "15 articles",
+    chapterCount: "20 articles",
     whyTitle: "Why a Sui explainer?",
     why:
       "Sui flips most of the assumptions an Ethereum developer carries in their head. The unit of state is an object, not an account. Ownership lives in the type system. Consensus is sometimes optional. The same gas coin both pays and receives a rebate. SUIVIZ gives those ideas a visual grammar so they stop being surprises.",
@@ -135,7 +135,7 @@ const ko: Dict = {
     start: "‘트랜잭션의 일생’부터 시작하기",
     allTopics: "전체 주제",
     chapters: "모든 챕터",
-    chapterCount: "15편",
+    chapterCount: "20편",
     whyTitle: "왜 Sui 설명서인가?",
     why:
       "Sui는 Ethereum 개발자가 머릿속에 가지고 있는 전제를 거의 다 뒤집습니다. 상태의 단위는 계정이 아니라 객체입니다. 소유권은 타입 시스템 안에 있습니다. 합의는 늘 거치는 게 아닙니다. 가스 코인 하나가 지불도 하고 환급도 받습니다. SUIVIZ는 이런 아이디어들이 더 이상 ‘놀라움’이 되지 않도록 시각적인 문법을 입혀줍니다.",

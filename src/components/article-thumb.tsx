@@ -228,5 +228,82 @@ function render(kind: Topic["thumb"]) {
           </text>
         </g>
       );
+    case "bcs":
+      return (
+        <g fontFamily="JetBrains Mono" fontSize="9" fill="var(--good)">
+          <rect x="14" y="20" width="52" height="40" rx="3" fill="var(--surface2)" stroke="var(--line)" />
+          <text x="20" y="32">7b 50 54</text>
+          <text x="20" y="44">42 03 a1</text>
+          <text x="20" y="56">1c e0 00</text>
+          <line x1="50" y1="40" x2="68" y2="40" stroke="var(--good)" strokeWidth="1.5" />
+          <polygon points="62,36 70,40 62,44" fill="var(--good)" />
+        </g>
+      );
+    case "verifier":
+      return (
+        <g>
+          <rect x="14" y="20" width="52" height="40" rx="3" fill="var(--surface2)" stroke="var(--line)" />
+          {/* check + x marks */}
+          <text x="22" y="34" fontFamily="JetBrains Mono" fontSize="10" fill="var(--good)">✓</text>
+          <text x="34" y="34" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">copy</text>
+          <text x="22" y="48" fontFamily="JetBrains Mono" fontSize="10" fill="var(--bad)">✗</text>
+          <text x="34" y="48" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">drop</text>
+        </g>
+      );
+    case "econ":
+      return (
+        <g>
+          <path
+            d="M14 60 Q30 50 40 40 T66 22"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2"
+          />
+          <line x1="14" y1="14" x2="14" y2="62" stroke="var(--muted)" strokeWidth="1" />
+          <line x1="14" y1="62" x2="66" y2="62" stroke="var(--muted)" strokeWidth="1" />
+          <circle cx="40" cy="40" r="3" fill="var(--accent)" />
+          <text x="40" y="34" textAnchor="middle" fontSize="9" fontFamily="JetBrains Mono" fill="var(--accent)">
+            SUI
+          </text>
+        </g>
+      );
+    case "scheduler":
+      return (
+        <g>
+          {[
+            { x: 14, y: 20, w: 24 },
+            { x: 14, y: 35, w: 24 },
+            { x: 14, y: 50, w: 36 },
+            { x: 42, y: 20, w: 24 },
+            { x: 42, y: 35, w: 18 },
+          ].map((b, i) => (
+            <rect
+              key={i}
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height="10"
+              rx="2"
+              fill={["var(--accent)", "var(--warm)", "var(--good)", "var(--purple)", "var(--bad)"][i]}
+              opacity={0.85}
+            />
+          ))}
+          <line x1="36" y1="14" x2="36" y2="66" stroke="var(--line)" strokeDasharray="2 3" />
+        </g>
+      );
+    case "mev":
+      return (
+        <g>
+          <rect x="14" y="32" width="14" height="14" rx="2" fill="var(--bad)" />
+          <rect x="32" y="32" width="14" height="14" rx="2" fill="var(--good)" />
+          <rect x="50" y="32" width="14" height="14" rx="2" fill="var(--bad)" />
+          <text x="21" y="42" fontSize="9" fontFamily="JetBrains Mono" textAnchor="middle" fill="#fff">A</text>
+          <text x="39" y="42" fontSize="9" fontFamily="JetBrains Mono" textAnchor="middle" fill="#fff">V</text>
+          <text x="57" y="42" fontSize="9" fontFamily="JetBrains Mono" textAnchor="middle" fill="#fff">B</text>
+          <text x="40" y="62" fontSize="9" textAnchor="middle" fill="var(--muted)" fontFamily="JetBrains Mono">
+            sandwich
+          </text>
+        </g>
+      );
   }
 }

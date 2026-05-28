@@ -7,53 +7,53 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: "Inter", "Pretendard", system-ui, sans-serif;
 
-  /* solid colors */
-  --bg: #ffffff;
-  --surface: #f7f9fc;
-  --surface2: #eef1f5;
-  --line: #d8dee5;
-  --line2: #c5ccd5;
-  --ink: #1d2530;
-  --inkSoft: #3a4453;
+  /* light: warm off-white canvas, solid surfaces with real contrast */
+  --bg: #fbfaf7;
+  --surface: #f1eee8;
+  --surface2: #e6e2d8;
+  --line: #ccc6b8;
+  --line2: #b8b1a1;
+  --ink: #14181f;
+  --inkSoft: #2c3340;
   --muted: #5b6677;
-  --accent: #0a78e8;
-  --accent2: #0a4d96;
-  --accentSoft: #e6f1ff;
-  --good: #1a7f37;
-  --warn: #9a6700;
-  --bad: #cc1f29;
-  --warm: #b8551b;
-  --purple: #7c3aed;
+  --accent: #0a6fd6;
+  --accent2: #084a90;
+  --accentSoft: #dfecff;
+  --good: #1a6f30;
+  --warn: #8a5d00;
+  --bad: #b8222b;
+  --warm: #a85019;
+  --purple: #6f3ad8;
 
-  --code-bg: #f7f9fc;
-  --grid-dot: #b0b8c4;
-  --glow: #d9eaff;
+  --code-bg: #ece9e1;
+  --grid-dot: #9a957f;
+  --glow: #d8e8ff;
 
-  /* alpha-baked variants used in place of Tailwind /xx modifiers */
-  --bg-overlay: rgba(255, 255, 255, 0.75);
-  --bg-glass: rgba(255, 255, 255, 0.85);
+  /* Solid alpha-equivalents so light mode reads correctly on any background */
+  --bg-overlay: rgba(251, 250, 247, 0.85);
+  --bg-glass:   rgba(251, 250, 247, 0.7);
 
-  --surface-soft: rgba(247, 249, 252, 0.6);
-  --surface-strong: #eef1f5;
+  --surface-soft:   #f6f3ec;
+  --surface-strong: #e6e2d8;
 
-  --line-soft: rgba(216, 222, 229, 0.6);
-  --line-soft2: rgba(216, 222, 229, 0.4);
+  --line-soft:  rgba(204, 198, 184, 0.65);
+  --line-soft2: rgba(204, 198, 184, 0.4);
 
-  --accent-bg: rgba(10, 120, 232, 0.08);
-  --accent-bg-strong: rgba(10, 120, 232, 0.15);
-  --accent-border: rgba(10, 120, 232, 0.3);
-  --accent-border-strong: rgba(10, 120, 232, 0.5);
+  --accent-bg:        rgba(10, 111, 214, 0.09);
+  --accent-bg-strong: rgba(10, 111, 214, 0.18);
+  --accent-border:    rgba(10, 111, 214, 0.4);
+  --accent-border-strong: rgba(10, 111, 214, 0.65);
 
-  --warm-bg: rgba(184, 85, 27, 0.07);
-  --warm-border: rgba(184, 85, 27, 0.3);
-  --good-bg: rgba(26, 127, 55, 0.07);
-  --good-border: rgba(26, 127, 55, 0.3);
-  --warn-bg: rgba(154, 103, 0, 0.08);
-  --warn-border: rgba(154, 103, 0, 0.3);
-  --bad-bg: rgba(204, 31, 41, 0.07);
-  --bad-border: rgba(204, 31, 41, 0.3);
-  --purple-bg: rgba(124, 58, 237, 0.07);
-  --purple-border: rgba(124, 58, 237, 0.3);
+  --warm-bg:     rgba(168, 80, 25, 0.09);
+  --warm-border: rgba(168, 80, 25, 0.45);
+  --good-bg:     rgba(26, 111, 48, 0.09);
+  --good-border: rgba(26, 111, 48, 0.45);
+  --warn-bg:     rgba(138, 93, 0, 0.1);
+  --warn-border: rgba(138, 93, 0, 0.45);
+  --bad-bg:      rgba(184, 34, 43, 0.08);
+  --bad-border:  rgba(184, 34, 43, 0.45);
+  --purple-bg:     rgba(111, 58, 216, 0.09);
+  --purple-border: rgba(111, 58, 216, 0.45);
 
   color-scheme: light;
 }
@@ -119,6 +119,15 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-family: var(--font-sans);
+}
+
+/* Project rule: no italic typography anywhere. <em>/<i> still semantic, but render upright. */
+em,
+i {
+  font-style: normal;
+}
+.prose-suiviz em {
+  color: var(--ink);
 }
 
 ::selection {
@@ -216,11 +225,29 @@ body {
 .shiki,
 .shiki span {
   color: var(--shiki-light);
-  background: transparent !important;
 }
 :root.dark .shiki,
 :root.dark .shiki span {
   color: var(--shiki-dark);
+}
+/* Shiki dual-theme stamps inline backgrounds on .shiki, .line, and spans.
+   We provide our own code-window background, so wipe all of them. */
+.code-window .shiki,
+.code-window .shiki .line,
+.code-window .shiki span {
+  background-color: transparent !important;
+}
+
+/* The prose-suiviz inline `<code>` styling MUST NOT leak into the code block.
+   Shiki wraps its content in <pre><code>...</code></pre>, and our inline-code
+   rule was painting a chip-style background that broke into per-line strips. */
+.code-window code,
+.code-window pre code {
+  background: transparent !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
 }
 
 :root[lang="ko"] .prose-suiviz p,

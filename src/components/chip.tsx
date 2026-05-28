@@ -1,6 +1,11 @@
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
 
+/**
+ * Inline accent for a short code-like identifier inside running text.
+ * Renders as a colored monospace word with no background or border,
+ * so the line keeps its baseline.
+ */
 export function Chip({
   children,
   tone = "default",
@@ -13,15 +18,15 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] border",
+        "whitespace-nowrap",
         mono && "font-mono",
-        tone === "default" && "bg-surface2 border-line text-muted",
-        tone === "accent" && "bg-accent-bg border-accent-border text-accent2",
-        tone === "warm" && "bg-warm-bg border-warm-border text-warm",
-        tone === "good" && "bg-good-bg border-good-border text-good",
-        tone === "warn" && "bg-warn-bg border-warn-border text-warn",
-        tone === "bad" && "bg-bad-bg border-bad-border text-bad",
-        tone === "purple" && "bg-purple-bg border-purple-border text-purple",
+        tone === "default" && "text-inkSoft",
+        tone === "accent" && "text-accent2",
+        tone === "warm" && "text-warm",
+        tone === "good" && "text-good",
+        tone === "warn" && "text-warn",
+        tone === "bad" && "text-bad",
+        tone === "purple" && "text-purple",
       )}
     >
       {children}
